@@ -11,7 +11,7 @@ on:
         required: true
         type: string
       container-image:
-        description: Docker image to run the bump in
+        description: Docker image to run the checks in; the bump itself runs on the bare runner
         required: false
         default: ''
         type: string
@@ -29,8 +29,9 @@ jobs:
 
   Bump:
     needs: [Checks]
+    # No container: git rejects a checkout owned by another user, the image may lack gh, and the
+    # image would get this job's write token.
     runs-on: ubuntu-latest
-    container: ${{ inputs.container-image || '' }}
     permissions:
       contents: write       # push the bump branch
       pull-requests: write  # open the PR
@@ -42,8 +43,6 @@ jobs:
           token: ${{ secrets.GITHUB_TOKEN }}
 
       - uses: tylerkelly13/.github/.github/actions/cargo-setup@8d7d2e6616254a836736b88f3eb078caf96716db  # cargo-setup-civ1
-        with:
-          container-image: ${{ inputs.container-image }}
 
       - name: Configure git as github-actions[bot]
         run: |
